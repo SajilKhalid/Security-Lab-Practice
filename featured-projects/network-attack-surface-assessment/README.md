@@ -34,7 +34,7 @@ Conducted a network attack surface assessment in a simulated enterprise Active D
 Examined network interfaces and performed Nmap host discovery to identify responsive systems within the client subnet.
 ![Network Interfaces](./screenshots/01-network-interface.png)
 
-![Host Discovery](./screenshots/03-host-discovery-validation.png)
+![Host Discovery](./screenshots/02-host-discovery-validation.png)
 
 
 ### 2. Network Traffic Analysis
