@@ -3,59 +3,94 @@
 
 ## Overview
 
-Conducted a network attack surface assessment in a simulated enterprise Active Directory environment using Nmap, Wireshark, and Wazuh. The assessment focused on network discovery, authentication traffic analysis, exposed services, endpoint vulnerabilities, and security configuration gaps.
+Conducted a network attack surface and vulnerability assessment within a simulated enterprise Active Directory environment. Leveraged Nmap, Wireshark, and Wazuh to identify network assets, analyze authentication traffic, enumerate exposed services, review endpoint vulnerabilities, and assess security configuration gaps.
 
 ## Tools & Technologies
 
-- Nmap
-- Wireshark
-- Wazuh SIEM
-- Linux CLI
-- Windows Server 2025
-- Active Directory
-- CIS Benchmarks
-- TCP/IP, SMB, LDAP, Kerberos
+- Nmap — Network discovery and service enumeration
+- Wireshark — Network traffic and protocol analysis
+- Wazuh — Vulnerability detection, asset inventory, and security configuration assessment
+- Linux CLI — Network reconnaissance
+- Windows Server 2025 and Active Directory
+- CIS Security Benchmarks
 
 ## Key Findings
 
 | Assessment Area | Finding |
 |---|---|
-| Network Discovery | 4 responsive hosts identified on the client subnet |
-| Service Discovery | 15 open TCP ports identified on the domain controller |
-| Network Traffic | Successful SMB2 session establishment observed |
-| Vulnerability Detection | 862 reported vulnerability findings |
-| Configuration Assessment | 274 failed CIS benchmark checks |
-| Security Baseline | 23% CIS assessment score |
+| Network Discovery | 4 responsive hosts across 256 IP addresses |
+| Service Enumeration | 15 open TCP ports on the domain controller |
+| Traffic Analysis | Successful SMB2 authentication observed |
+| Vulnerability Assessment | 862 reported vulnerability findings |
+| Configuration Assessment | 274 failed security configuration checks |
+| CIS Benchmark Score | 23% |
 
 ## Assessment Methodology
 
 ### 1. Network Discovery
 
-Examined network interfaces and performed Nmap host discovery to identify responsive systems within the client subnet.
-![Network Interfaces](./screenshots/01-network-interface.png)
+Examined network interfaces and IP configurations on the SOC workstation to establish network visibility.
 
-![Host Discovery](./screenshots/03-host-discovery-validation.png)
+![Network Interfaces](screenshots/01-network-interface.png)
 
+Performed host discovery across the client subnet using Nmap:
+
+```bash
+sudo nmap -sn 10.1.24.0/24 | tee client-discovery.txt
+```
+
+Identified four responsive hosts, establishing an initial inventory of accessible network assets.
+
+![Host Discovery](screenshots/03-host-discovery.png)
 
 ### 2. Network Traffic Analysis
 
-Analyzed captured network traffic in Wireshark and examined SMB2 session setup packets, identifying successful authentication through the STATUS_SUCCESS response.
-![Suspicious SMB Authentication](./screenshots/02-smb-authentication.png)
+Analyzed captured network traffic using Wireshark, focusing on SMB2 authentication between a client workstation and the domain controller.
 
+- Source: 10.1.24.104
+- Destination: 10.1.16.1
+- Protocol: SMB2
+- Operation: Session Setup
+- Authentication result: STATUS_SUCCESS
+
+The session setup response confirmed successful authentication. This observation demonstrates authentication traffic visibility but does not independently establish malicious activity.
+
+![SMB Authentication](screenshots/02-smb-authentication.png)
 
 ### 3. Service Enumeration
 
-Performed Nmap service detection against the domain controller, identifying exposed ports associated with DNS, Kerberos, LDAP, SMB, RPC, and RDP.
+Performed Nmap service and version detection against the domain controller.
 
-Evaluated how accessible services contribute to the organization's attack surface.
-![Nmap Service Discovery](./screenshots/05-service-discovery.png)
+```bash
+nmap -sV 10.1.16.1 | tee service-discovery.txt
+```
 
+The scan identified 15 open TCP ports and 985 filtered ports.
+
+Key exposed ports included:
+
+| Port | Associated Service |
+|---|---|
+| 53 | DNS |
+| 88 | Kerberos |
+| 135 | Microsoft RPC |
+| 139 | NetBIOS |
+| 389 | LDAP |
+| 445 | SMB |
+| 636 | LDAPS |
+| 3268 | LDAP Global Catalog |
+| 3269 | LDAPS Global Catalog |
+| 3389 | RDP |
+
+These services represent potential attack surface components that should be evaluated against operational requirements and access control policies.
+
+![Service Discovery](screenshots/04-service-discovery.png)
 
 ### 4. Vulnerability Assessment
 
-Reviewed endpoint vulnerability findings using Wazuh.
+Reviewed Wazuh vulnerability detection findings for the domain controller.
 
-| Severity | Count |
+| Severity | Findings |
 |---|---:|
 | Critical | 12 |
 | High | 576 |
@@ -63,56 +98,76 @@ Reviewed endpoint vulnerability findings using Wazuh.
 | Low | 6 |
 | **Total** | **862** |
 
-The domain controller represents a high-priority asset because of its role in centralized authentication and identity management.
-![Wazuh Vulnerability Assessment](./screenshots/06-vulnerability-assessment.png)
+Reported findings were associated with the following software:
 
+| Software | Findings |
+|---|---:|
+| Microsoft Windows Server 2025 Standard | 857 |
+| Wireshark 4.6.0 | 4 |
+| OpenSSL Light 3.3.1 | 1 |
+
+The assessment identified 588 critical and high-severity findings requiring further validation and prioritization.
+
+![Vulnerability Assessment](screenshots/05-vulnerability-assessment.png)
 
 ### 5. Asset and Software Inventory
 
-Reviewed operating system information, installed software, and version details to understand the endpoint's potential vulnerability footprint.
-![System Inventory](./screenshots/07-system-inventory.png)
+Used Wazuh IT Hygiene to examine the domain controller's operating system, architecture, and installed software.
 
-![System Inventory](./screenshots/07-system-inventory.png)
+**System Information**
 
+- Operating System: Microsoft Windows Server 2025 Standard
+- OS Build: 10.0.26100.1742
+- Architecture: x86_64
+
+![System Inventory](screenshots/06-system-inventory.png)
+
+Reviewed 20 software inventory entries, including application names, vendors, and installed versions.
+
+Software inventory visibility supports vulnerability management, patch management, and identification of potentially unnecessary applications.
+
+![Software Inventory](screenshots/07-software-inventory.png)
 
 ### 6. Security Configuration Assessment
 
-Evaluated the domain controller against the CIS Microsoft Windows Server 2025 Benchmark.
+Reviewed the domain controller's security configuration against the CIS Microsoft Windows Server 2025 Benchmark using Wazuh Security Configuration Assessment (SCA).
 
-- Total checks: 359
-- Passed: 85
-- Failed: 274
-- Reported assessment score: 23%
+| Assessment Result | Value |
+|---|---:|
+| Total Checks | 359 |
+| Passed | 85 |
+| Failed | 274 |
+| Not Applicable | 0 |
+| Reported Benchmark Score | 23% |
 
-The results highlighted opportunities for system hardening and security configuration improvements.
+The results indicated significant security configuration gaps and opportunities for system hardening.
+
+![CIS Configuration Assessment](screenshots/08-cis-configuration-assessment.png)
 
 ## Recommended Remediation
 
-- Validate and prioritize critical and high-severity vulnerability findings.
-- Review unnecessary services and restrict network access where appropriate.
-- Apply relevant security patches.
+- Validate critical and high-severity vulnerability findings.
+- Prioritize remediation based on asset criticality, exploitability, and exposure.
+- Apply relevant operating system and application security patches.
+- Review exposed services and restrict unnecessary network access.
 - Address failed CIS benchmark controls.
-- Implement least-privilege access and network segmentation.
-- Conduct recurring vulnerability and configuration assessments.
-![CIS Configuration Assessment](./screenshots/08-cis-configuration-assessment.png)
-
+- Enforce least privilege and appropriate network segmentation.
+- Perform follow-up assessments to validate remediation effectiveness.
 
 ## Skills Demonstrated
 
 - Network reconnaissance and asset discovery
-- Packet and protocol analysis
-- Service enumeration
-- Vulnerability assessment
+- Network traffic and authentication analysis
+- Service and port enumeration
+- Vulnerability assessment and risk prioritization
+- Endpoint and software inventory analysis
 - Security configuration auditing
-- Risk identification and prioritization
-- Technical security documentation
+- CIS benchmark assessment
+- Security remediation planning
+- Technical documentation
 
-## Evidence
-
-Assessment screenshots are available in the [screenshots](./screenshots/) directory.
-
-## Lab Context
+## Lab Context & Limitations
 
 Completed as part of a guided CompTIA CySA+ practical lab in an authorized, simulated enterprise environment.
 
-Vulnerability findings represent scanner-reported results, not independently verified exploits. Remediation recommendations were developed from the assessment findings; remediation was not performed or validated.
+Vulnerability counts represent Wazuh-reported findings rather than independently verified exploitable vulnerabilities. Remediation recommendations were documented but not implemented or validated during this assessment.
