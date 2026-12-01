@@ -48,7 +48,7 @@ Analyzed captured network traffic in Wireshark and examined SMB2 session setup p
 Performed Nmap service detection against the domain controller, identifying exposed ports associated with DNS, Kerberos, LDAP, SMB, RPC, and RDP.
 
 Evaluated how accessible services contribute to the organization's attack surface.
-![Nmap Service Discovery](./screenshots/04-service-discovery.png)
+![Nmap Service Discovery](./screenshots/05-service-discovery.png)
 
 
 ### 4. Vulnerability Assessment
@@ -64,15 +64,15 @@ Reviewed endpoint vulnerability findings using Wazuh.
 | **Total** | **862** |
 
 The domain controller represents a high-priority asset because of its role in centralized authentication and identity management.
-![Wazuh Vulnerability Assessment](./screenshots/05-vulnerability-assessment.png)
+![Wazuh Vulnerability Assessment](./screenshots/06-vulnerability-assessment.png)
 
 
 ### 5. Asset and Software Inventory
 
 Reviewed operating system information, installed software, and version details to understand the endpoint's potential vulnerability footprint.
-![System Inventory](./screenshots/06-system-inventory.png)
+![System Inventory](./screenshots/07-system-inventory.png)
 
-![Software Inventory](./screenshots/07-software-inventory.png)
+![System Inventory](./screenshots/07-system-inventory.png)
 
 
 ### 6. Security Configuration Assessment
