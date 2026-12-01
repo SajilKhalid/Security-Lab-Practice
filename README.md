@@ -37,6 +37,27 @@ Conducted a simulated SOC investigation involving suspicious executable creation
 
 [View Full Technical Investigation](./featured-projects/wazuh-siem-threat-investigation/)
 
+
+### Network Attack Surface & Vulnerability Assessment
+
+Performed a security assessment of a simulated enterprise Active Directory environment, focusing on network visibility, exposed services, endpoint vulnerabilities, and security configuration gaps.
+
+**Technical Highlights:**
+- Conducted network discovery and service enumeration using Nmap.
+- Analyzed SMB2 authentication traffic using Wireshark.
+- Assessed 862 Wazuh-reported vulnerability findings, including 12 critical and 576 high-severity findings.
+- Reviewed operating system and software inventory data.
+- Assessed 359 CIS benchmark checks, identifying 274 failed controls and a reported benchmark score of 23%.
+- Documented risk-based remediation and system hardening recommendations.
+
+**Tools & Technologies:** Nmap, Wireshark, Wazuh, Linux, Windows Server 2025, Active Directory, CIS Benchmarks
+
+**Skills Demonstrated:** Vulnerability Management, Network Security, Security Configuration Assessment, Asset Discovery, Risk Prioritization
+
+[View Full Project & Technical Documentation →](./featured-projects/network-attack-surface-assessment/)
+
+---
+
 ## Technical Skills
 
 | Domain | Skills and Technologies |
